@@ -44,7 +44,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           app="$RUNNER_TEMP/UniversalLinksDeviceBuild/Build/Products/Release-iphoneos/UniversalLinksDemo.app"
           test -x "$app/UniversalLinksDemo"
-          xcrun lipo -verify_arch arm64 "$app/UniversalLinksDemo"
+          xcrun lipo "$app/UniversalLinksDemo" -verify_arch arm64
           mkdir -p "$RUNNER_TEMP/iphone-package/Payload"
           ditto "$app" "$RUNNER_TEMP/iphone-package/Payload/UniversalLinksDemo.app"
           cd "$RUNNER_TEMP/iphone-package"
