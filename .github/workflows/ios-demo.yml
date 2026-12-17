@@ -35,6 +35,30 @@ jobs:
           xcodebuild -project UniversalLinksDemo.xcodeproj -scheme UniversalLinksDemo \
             -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/UniversalLinksDemoBuild" CODE_SIGNING_ALLOWED=NO build
+      - name: Package the unsigned iPhone build
+        working-directory: examples/UniversalLinksDemo
+        run: |
+          xcodebuild -project UniversalLinksDemo.xcodeproj -scheme UniversalLinksDemo \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/UniversalLinksDeviceBuild" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          app="$RUNNER_TEMP/UniversalLinksDeviceBuild/Build/Products/Release-iphoneos/UniversalLinksDemo.app"
+          test -x "$app/UniversalLinksDemo"
+          xcrun lipo -verify_arch arm64 "$app/UniversalLinksDemo"
+          mkdir -p "$RUNNER_TEMP/iphone-package/Payload"
+          ditto "$app" "$RUNNER_TEMP/iphone-package/Payload/UniversalLinksDemo.app"
+          cd "$RUNNER_TEMP/iphone-package"
+          ditto -c -k --keepParent Payload UniversalLinksDemo-unsigned.ipa
+          unzip -t UniversalLinksDemo-unsigned.ipa
+          shasum -a 256 UniversalLinksDemo-unsigned.ipa > UniversalLinksDemo-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: UniversalLinksDemo-unsigned-iPhone
+          path: |
+            ${{ runner.temp }}/iphone-package/UniversalLinksDemo-unsigned.ipa
+            ${{ runner.temp }}/iphone-package/UniversalLinksDemo-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 3
       - name: Install and launch the demo
         run: |
           xcrun simctl list devices booted
