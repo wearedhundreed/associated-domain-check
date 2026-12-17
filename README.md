@@ -18,3 +18,5 @@ Run the tests before submitting changes. Use synthetic examples only; do not inc
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+See the [Universal Links iPhone demo](examples/UniversalLinksDemo/) for a sample app and a verification checklist.
