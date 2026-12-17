@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b2b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Link Demo"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><title>Universal Links Demo</title>
+<style>
+:root{color-scheme:dark;font:100% system-ui;color:#eef5ff;background:#101b2b}*{box-sizing:border-box}main{width:min(100%,34rem);margin:auto;padding:3rem 1.3rem}header p{color:#aabdd5}h1{font-size:2.25rem;margin:.5rem 0}label{display:block;margin-bottom:.5rem;font-weight:700}input,button{font:inherit;min-height:48px;border-radius:.65rem;padding:.65rem .8rem}input{width:100%;border:1px solid #91a7be;color:#fff;background:#192b43}button{border:0;background:#c6eaff;color:#102437;font-weight:700;cursor:pointer}button.secondary{background:#2e435d;color:#fff}section{margin-top:1.25rem;padding:1rem;background:#192b43;border-radius:1rem}div.buttons{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}output{display:block;overflow-wrap:anywhere;margin-top:1rem;color:#c6eaff}footer{margin-top:1.5rem;color:#aabdd5}a{color:#c6eaff}
+</style></head>
+<body><main>
+<header><small>PHONE-ONLY WEB PREVIEW</small><h1>Universal Links Demo</h1><p>See the route the sample app would display, without signing in or installing a native app.</p></header>
+<section aria-label="Preview a route">
+<label for="candidate">Example HTTPS link</label>
+<input id="candidate" type="url" value="https://example.com/open/demo?example=ignored#ignored" inputmode="url" autocapitalize="off" spellcheck="false">
+<div class="buttons"><button type="button" id="preview">Preview route</button><button type="button" class="secondary" id="clear">Clear</button></div>
+<output id="result" aria-live="polite">No route previewed.</output>
+</section>
+<footer>This preview does not check whether iOS opens the native app. The link is never fetched or stored. If you want an icon, open this page in Safari, then tap Share → Add to Home Screen.</footer>
+</main><script type="module" src="./demo.js"></script></body></html>
