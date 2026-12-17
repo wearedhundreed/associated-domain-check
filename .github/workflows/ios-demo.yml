@@ -1,0 +1,60 @@
+name: iOS simulator smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-demo.yml'
+      - 'examples/**'
+      - 'aasa_check.py'
+      - 'tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    if: github.repository == 'wearedhundreed/associated-domain-check' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify sample configuration
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 aasa_check.py examples/apple-app-site-association examples/Demo.entitlements --host example.com --app-id EXAMPLETEAM.com.example.demo
+      - name: Build an unsigned simulator app
+        working-directory: examples/UniversalLinksDemo
+        run: |
+          xcodebuild -version
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen --version
+          xcodegen generate
+          xcodebuild -project UniversalLinksDemo.xcodeproj -scheme UniversalLinksDemo \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/UniversalLinksDemoBuild" CODE_SIGNING_ALLOWED=NO build
+      - name: Install and launch the demo
+        run: |
+          xcrun simctl list devices booted
+          device="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, key=lambda x: tuple(int(n) for n in x.split("iOS-")[-1].split("-")) if "iOS-" in x else (), reverse=True):
+              if "iOS-" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if device["name"].startswith("iPhone") and device["isAvailable"]:
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("No available iPhone simulator")
+          ')"
+          if ! xcrun simctl list devices booted | grep -Fq "$device"; then
+            xcrun simctl boot "$device"
+          fi
+          xcrun simctl bootstatus "$device" -b
+          app="$RUNNER_TEMP/UniversalLinksDemoBuild/Build/Products/Debug-iphonesimulator/UniversalLinksDemo.app"
+          test -d "$app"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.example.demo
